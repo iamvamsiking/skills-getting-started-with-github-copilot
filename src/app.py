@@ -117,3 +117,22 @@ def signup_for_activity(activity_name: str, email: str):
     # Add student
     activity.setdefault("participants", []).append(normalized_email)
     return {"message": f"Signed up {normalized_email} for {activity_name}"}
+
+
+@app.delete("/activities/{activity_name}/participants")
+def unregister_participant(activity_name: str, email: str):
+    """Unregister a participant from an activity"""
+    if activity_name not in activities:
+        raise HTTPException(status_code=404, detail="Activity not found")
+
+    activity = activities[activity_name]
+    normalized_email = email.strip().lower()
+
+    existing = [p.strip().lower() for p in activity.get("participants", [])]
+    if normalized_email not in existing:
+        raise HTTPException(status_code=404, detail="Participant not found")
+
+    # Remove all matching participants (case-insensitive)
+    activity["participants"] = [p for p in activity.get("participants", []) if p.strip().lower() != normalized_email]
+
+    return {"message": f"Unregistered {normalized_email} from {activity_name}"}
